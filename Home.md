@@ -100,3 +100,82 @@ SQL
 
 
 8) INSERT INTO PARTY_CONTACT_MECH (PARTY_ID,CONTACT_MECH_ID,FROM_DATE) VALUES (‘100102’,'1001','2005-02-03 00:00:00'),(‘100102’,'1002','2005-02-03 00:00:00');
+
+
+
+Order Data Model.
+
+JSON
+
+{
+“Orders”:{
+    "orderId": "100000",
+    "orderName": "Test Order 1",
+    "currencyUomId": "USD",
+    "salesChannelEnumId": "ScWeb",
+    "statusId": "OrderPlaced"
+    "productStoreId": "OMS_DEFAULT_STORE",
+    "placedDate": "2022-04-17",
+    "approvedDate": "2022-04-19",
+“order_part”:[{
+    "orderId": "100000",
+     “orderPartSeqId”:”01”,
+    "partName": "Test Order Part 1",
+    "facilityId": "ZIRET_WH",
+    "shipmentMethodEnumId": "ShMthGround",
+    "customerPartyId": "100102",
+    "statusId": "OrderPlaced",
+     "partTotal": 54.97,
+    "item_details": [{
+        "productId": "100000",
+        "itemDescription": "jacket Product Unit One",
+        "quantity": "1",
+        "unitAmount": "16.99"
+    },
+    {
+        "productId": "100001",
+        "itemDescription": "Hoodie Product Unit Two",
+        "quantity": "2",
+        "unitAmount": "18.99"
+  }]
+}]
+}
+}
+ 
+SQL
+ 
+INSERT INTO order_header (ORDER_ID, ORDER_NAME, PLACED_DATE, APPROVED_DATE, STATUS_ID, CURRENCY_UOM_ID, PRODUCT_STORE_ID, SALES_CHANNEL_ENUM_ID) VALUES ('100000', 'Test Order 1', '2022-04-17', '2022-04-19', 'OrderPlaced', 'USD', 'OMS_DEFAULT_STORE', 'ScWeb');
+ 
+ 
+ 
+INSERT INTO order_part (ORDER_ID, ORDER_PART_SEQ_ID, PART_NAME, STATUS_ID, CUSTOMER_PARTY_ID, FACILITY_ID, `SHIPMENT_METHOD_ENUM_ID`) VALUES ('100000', '01', 'Test Order Part 1', 'OrderPlaced', '100102', 'ZIRET_WH', 'ShMthGround');
+ 
+INSERT INTO order_item (ORDER_ID, ORDER_ITEM_SEQ_ID, ORDER_PART_SEQ_ID, PRODUCT_ID, ITEM_DESCRIPTION, QUANTITY, UNIT_AMOUNT) VALUES ('100000', '01', '01', '100000', 'jacket Product Unit One', '1', '16.99');
+ 
+INSERT INTO order_item (ORDER_ID, ORDER_ITEM_SEQ_ID, ORDER_PART_SEQ_ID, PRODUCT_ID, ITEM_DESCRIPTION, QUANTITY, UNIT_AMOUNT) VALUES ('100000', '01', '02', '100001', 'hoodie Product Unit One', '2', '18.99');
+ 
+ 
+Some important points related to the data model.
+ 
+ContactMech entity is immutable means When we update the existing contact then-new record will be created.
+We can take the data of the contactMech entity for historical purposes.
+If any entity has a Many-to-Many relationship then this entity also has a thruDate and fromDate.
+Many-to-many relationships are time-sensitive that's why it is content thru date and from date.
+SQL field also cares about the camel case.
+like-:orderId,orderPart
+UOM entity the full form of UNIT OF MEASUREMENT.moqui provides us a facility to measure currency, data size, etc.
+Whenever we discuss quantity then uom(Unit of measurement) will come.
+If we write a table name using 2 to 3 words then SQL separates that with the help of (_)
+We can see the Extensibility pattern in the data model.
+Attribute implementation of Extensibility pattern.
+Ex:- If we want to add a new field in the existing table then it is not possible to alter the existing data model that why we using the attribute. With the help of the attribute table, we can add a new field.
+Like we have an order header table and we want to add a new field then we use an attribute. We can create an order attribute table and add this table to the order header table.
+An attribute is a suffix of that table in which we want to add the new field. Like orderHeader->orderAttribute.
+For the Attribute table, some important table is needed.
+ attribute type-> Which type of Attribute do we want to add.
+Localization and Internalization both are critical capabilities of the framework.
+CommunicationEvent entity->When we want to store communication of two parties then we will use a communication event.
+Life cycle event of order.-> These types of data that are not documented when events run then we can use the CommunicationEvent entity to store that type of data.
+Self Document-> The data which is already documented at the framework level it is known as framework level handling.
+Order Block list->We are using this entity to track the fraud .but now we use an external service to track the fraud because this topic become large we can’t handle this with a single software.
+OrderHeaderWorkEffort->This entity is used for tracking the work of the order.
