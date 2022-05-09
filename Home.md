@@ -1,6 +1,6 @@
 Party Data Model Task
 
-JSON 
+```JSON 
 
 [
 {
@@ -83,6 +83,7 @@ JSON
 ]
 }}
 ]
+```
 
 
 SQL
